@@ -30,6 +30,11 @@ jobs:
       - name: Install Pillow
         run: pip install pillow
 
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          
       - name: Render changed specs
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
