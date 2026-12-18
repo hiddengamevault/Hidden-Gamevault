@@ -1,0 +1,12 @@
+{
+  "handle": "@hidden_gamevault",
+  "fps": 30,
+  "scenes": [
+    {"dur": 3.5, "kicker": "3 HIDDEN GAMES", "big": "BARELY PLAYED", "sub": "90%+ POSITIVE", "accent": true},
+    {"dur": 5.5, "kicker": "1", "big": "FUNERAL FOR THE SUN", "sub": "99% POSITIVE", "tag": "900+ REVIEWS", "accent": true},
+    {"dur": 5.0, "kicker": "2", "big": "MASTER KEY", "sub": "90% POSITIVE", "tag": "~240 REVIEWS", "accent": true},
+    {"dur": 5.0, "kicker": "3", "big": "ABSINTHIA", "sub": "95% POSITIVE", "tag": "~50 REVIEWS", "accent": true},
+    {"dur": 3.5, "kicker": "ALL THREE HAVE", "big": "A FREE DEMO", "sub": "ON STEAM", "accent": false},
+    {"dur": 3.0, "kicker": "", "big": "SAVE THIS", "sub": "", "accent": true}
+  ]
+}
