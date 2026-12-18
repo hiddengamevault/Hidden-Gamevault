@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Game Vault - This Week's Picks</title>
+<meta name="description" content="Indie game picks and Steam deals, updated every week.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1220;color:#F2F4F8;font-family:Inter,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+h1,h2{font-family:'Space Grotesk',sans-serif;margin:0}
+h1{font-size:36px;font-weight:700}
+h2{font-size:20px;font-weight:600}
+.muted{color:#A9B1C0;font-size:13px;margin:0;line-height:1.5}
+.list{display:flex;flex-direction:column;gap:12px}
+a.pick{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:18px 20px;border:1px solid #2A3350;border-radius:14px;background:#151B30;color:inherit;text-decoration:none}
+a.pick:hover{border-color:#E8B84B}
+a:focus-visible{outline:3px solid #E8B84B;outline-offset:3px}
+.l{display:flex;flex-direction:column;gap:4px}
+.r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.t{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px}
+.p{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#E8B84B}
+.was{color:#A9B1C0;font-size:13px;text-decoration:line-through}
+.about{display:flex;flex-direction:column;gap:8px;padding-top:20px;border-top:1px solid #2A3350}
+.about p{margin:0;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><polygon points="28,4 50,22 28,52 6,22" fill="#3ED6B5"/><polygon points="28,4 50,22 28,28" fill="#7B5BE0"/></svg>
+<h1>Hidden Game Vault</h1>
+<p class="muted" style="font-size:16px">Find your next indie game before the sale ends.</p>
+</header>
+<section class="list">
+<h2>This week's picks</h2>
+<p class="muted" id="note"></p>
+<div class="list" id="picks"></div>
+<p class="muted" id="foot"></p>
+</section>
+<section class="about">
+<h2>About</h2>
+<p>Solo dev building my own game in public. New picks every week on Instagram.</p>
+</section>
+<p class="muted" id="aff" style="text-align:center"></p>
+</div>
+<script>
+(function(){
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function safeUrl(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:null}
+fetch('picks.json?'+Date.now()).then(function(r){return r.json()}).then(function(d){
+  var today=new Date().toISOString().slice(0,10);
+  var list=(d.picks||[]).filter(function(p){return !p.sale_end||p.sale_end>=today});
+  document.getElementById('note').textContent=d.note||'';
+  var box=document.getElementById('picks');
+  if(!list.length){box.appendChild(el('p','muted','New picks are coming soon. Follow on Instagram.'))}
+  list.forEach(function(p){
+    var href=safeUrl(p.url);if(!href)return;
+    var a=el('a','pick');a.href=href;a.rel='noopener'+(p.affiliate?' sponsored':'');a.target='_blank';
+    var l=el('div','l');l.appendChild(el('span','t',p.title));l.appendChild(el('span','muted',p.tag||''));
+    var r=el('div','r');r.appendChild(el('span','p',p.price));if(p.was)r.appendChild(el('span','was',p.was));
+    a.appendChild(l);a.appendChild(r);box.appendChild(a);
+  });
+  var hasAff=list.some(function(p){return p.affiliate});
+  document.getElementById('foot').textContent='US prices, last checked '+(d.updated||'')+'. Confirm the price on the Steam page before you buy.';
+  document.getElementById('aff').textContent=hasAff?'Some links are affiliate links. I may earn a commission at no cost to you.':'No affiliate links on this page.';
+}).catch(function(){
+  document.getElementById('picks').appendChild(el('p','muted','Picks could not load. Please refresh.'));
+});
+})();
+</script>
+</body>
+</html>
