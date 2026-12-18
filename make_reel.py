@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
 BG, PANEL, GOLD, TEXT, MUTED = (14, 18, 32), (21, 27, 48), (232, 184, 75), (242, 244, 248), (169, 177, 192)
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, "fonts", "InterDisplay-Bold.otf")
-FONT_REG = os.path.join(HERE, "fonts", "Inter-Regular.otf")
+FONT = os.path.join(HERE, "InterDisplay-Bold.otf")
+FONT_REG = os.path.join(HERE, "Inter-Regular.otf")
 X0, X1, Y0, Y1 = 80, 850, 230, 1440
 
 def fit(draw, text, path, size, maxw):
