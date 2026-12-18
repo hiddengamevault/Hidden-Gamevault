@@ -74,7 +74,11 @@ def main(spec_path, out):
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in files))
     tmp_out = out + ".tmp.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", tmp_out], check=True)
+    # Instagram API wants: moov atom first (faststart), no edit list, AAC audio. Add a silent AAC track.
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
+                    "-movflags", "+faststart", "-use_editlist", "0", tmp_out], check=True)
     os.rename(tmp_out, out)
     print("wrote", out)
 
