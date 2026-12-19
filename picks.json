@@ -2,8 +2,8 @@
   "updated": "2026-12-18",
   "note": "Steam Winter Sale, Dec 17 to Jan 4",
   "picks": [
-    {"title": "Hollow Knight: Silksong", "price": "$15", "was": "$20", "tag": "25% off", "sale_end": "2027-01-04", "url": "https://store.steampowered.com/search/?term=Hollow+Knight+Silksong", "affiliate": false},
-    {"title": "Blue Prince", "price": "$14.99", "was": "$30", "tag": "50% off, puzzle and mystery", "sale_end": "2027-01-04", "url": "https://store.steampowered.com/search/?term=Blue+Prince", "affiliate": false},
+    {"title": "Hollow Knight: Silksong", "price": "$14.99", "was": "$19.99", "tag": "25% off", "sale_end": "2027-01-04", "url": "https://store.steampowered.com/search/?term=Hollow+Knight+Silksong", "affiliate": false},
+    {"title": "Blue Prince", "price": "$14.99", "was": "$29.99", "tag": "50% off, puzzle and mystery", "sale_end": "2027-01-04", "url": "https://store.steampowered.com/search/?term=Blue+Prince", "affiliate": false},
     {"title": "Slay the Spire 2", "price": "$19.99", "was": "$24.99", "tag": "20% off, Early Access", "sale_end": "2027-01-04", "url": "https://store.steampowered.com/search/?term=Slay+the+Spire+2", "affiliate": false}
   ]
 }
