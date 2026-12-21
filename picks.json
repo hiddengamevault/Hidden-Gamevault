@@ -4,24 +4,27 @@
   "picks": [
     {
       "title": "Funeral for the Sun",
-      "price": "99%",
+      "price": "$15.99",
       "tag": "Hidden gem, 1,083 reviews, 99% positive",
       "url": "https://store.steampowered.com/app/4088360/",
-      "affiliate": false
+      "affiliate": false,
+      "was": "$19.99"
     },
     {
       "title": "Master Key",
-      "price": "92%",
+      "price": "$4.79",
       "tag": "Hidden gem, 205 reviews, 92% positive",
       "url": "https://store.steampowered.com/app/1763030/",
-      "affiliate": false
+      "affiliate": false,
+      "was": "$11.99"
     },
     {
       "title": "Absinthia",
-      "price": "98%",
+      "price": "$2.99",
       "tag": "Hidden gem, 61 reviews, 98% positive",
       "url": "https://store.steampowered.com/app/1848070/",
-      "affiliate": false
+      "affiliate": false,
+      "was": "$4.99"
     },
     {
       "title": "Hollow Knight: Silksong",
