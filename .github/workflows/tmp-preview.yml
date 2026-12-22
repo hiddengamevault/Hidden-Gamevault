@@ -1,0 +1,32 @@
+name: Temporary preview
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && sudo apt-get update -q >/dev/null && sudo apt-get install -yq ffmpeg >/dev/null
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request as u,time
+          for i in (2680280,3962460,4088360,1763030,1848070,1030300,1569580,2868840):
+              try:
+                  d=json.loads(u.urlopen(u.Request(f"https://store.steampowered.com/api/appdetails?appids={i}&cc=us&l=english",headers={"User-Agent":"Mozilla/5.0"})).read())[str(i)]["data"]; p=d.get("price_overview") or {}
+                  print("line PRICE",i,d["name"],p.get("initial_formatted"),p.get("final_formatted"),p.get("discount_percent"))
+              except Exception as e: print("line PRICE",i,e)
+              time.sleep(1)
+          P
+      - env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          mkdir -p out && cp -r videos/voice out/voice
+          for a in 3962460 2680280; do echo $a > spec.json; python3 make_reel.py spec.json out/$a.mp4; done
+          ffmpeg -loglevel error -y -i out/3962460.mp4 -vf "fps=6,scale=170:-1,tile=14x5" -q:v 6 s%d.jpg
+          ffmpeg -loglevel error -y -i out/2680280.mp4 -vf "fps=10,scale=90:-1,tile=26x9" -frames:v 1 -q:v 6 s9.jpg
+          for f in s*.jpg; do base64 -w 4000 $f | sed "s/^/B64 $f /"; done
+      - run: |
+          cp out/voice/*.json videos/voice/
+          git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"
+          git add videos/voice; git diff --cached --quiet || { git commit -qm "Save voice"; git pull -q --rebase; git push -q; }

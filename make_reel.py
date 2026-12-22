@@ -515,8 +515,9 @@ def footage_overlay(im, s, t, first, handle):
 # ---------- hand-directed reels: data/directed/<appid>.json ----------
 D_Y, D_H, D_CAP = 230, 1250, 1190        # taller picture, captions low on it
 
-def directed_frames(path, start, length, fps, pos):
-    vf = (f"[0:v]fps={fps},split[a][b];"
+def directed_frames(path, start, length, fps, pos, grade=None):
+    g = f",eq={grade}" if grade else ""
+    vf = (f"[0:v]fps={fps}{g},split[a][b];"
           f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.3[bg];"
           f"[b]scale=-2:{D_H}:flags=lanczos,crop={W}:{D_H}:(iw-{W})*{pos}:0[fg];[bg][fg]overlay=0:{D_Y},format=rgb24")
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{length:.3f}", "-i", path,
@@ -573,7 +574,7 @@ def render_directed_scene(s, handle, dur, fps, enc_stdin, tmp):
     edges[-1] = total
     fr = None
     for (st, pos, *_), a, b in zip(shots, edges, edges[1:]):
-        src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos)
+        src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos, s.get("grade"))
         for k in range(a, b):
             fr = next(src, fr)
             if fr is None:
@@ -594,7 +595,9 @@ def directed_spec(appid, handle, cache_dir, tmp):
         return None
     plan = json.load(open(p))
     f = game_facts(appid)
-    fill = {"pct": str(f["pct"]), "reviews": f"{f['reviews']:,}", "developer": f["developer"]}
+    on_sale = bool(f.get("discount"))
+    fill = {"pct": str(f["pct"]), "reviews": f"{f['reviews']:,}", "developer": f["developer"],
+            "sale": f"{f['discount']}% off on Steam right now: {f['final']} in the US.\n\n" if on_sale else ""}
     def put(t):
         for a, b in fill.items():
             t = t.replace("{" + a + "}", b)
@@ -613,9 +616,11 @@ def directed_spec(appid, handle, cache_dir, tmp):
         a, b = cuts[i] / fps, cuts[i + 1] / fps
         mine = [(w, x - a, y - a) for w, x, y in ws if a - 0.01 <= x < b - 0.01]
         pill = l.get("pill")
+        if i == 0 and on_sale and plan.get("sale_badge", True):      # only while the game is discounted
+            pill = f"{f['discount']}% OFF  ·  {f['final']} ON STEAM"
         if pill and "{pct}" in pill and f["pct"] is None:
             pill = None
-        scenes.append({"appid": appid, "dur": b - a, "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
+        scenes.append({"appid": appid, "grade": plan.get("grade"), "dur": b - a, "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
                        "title_on": bool(l.get("title")) and l.get("title") == last, "pill": put(pill) if pill else None,
                        "captions": voice.chunks(mine), "big": l.get("headline") or l.get("title") or "", "sub": "", "kicker": ""})
         last = l.get("title")
@@ -718,7 +723,7 @@ def game_facts(appid):
     price = "FREE" if d.get("is_free") else (po.get("final_formatted") or "")
     if po.get("discount_percent"):
         price += f" (-{po['discount_percent']}%)"
-    return dict(genres=[g.get("description") for g in d.get("genres") or []], name=d.get("name", f"App {appid}"), developer=", ".join(d.get("developers") or []),
+    return dict(discount=int(po.get("discount_percent") or 0), final=po.get("final_formatted") or "", genres=[g.get("description") for g in d.get("genres") or []], name=d.get("name", f"App {appid}"), developer=", ".join(d.get("developers") or []),
                 pct=pct, reviews=n, coop=coop, price=price)
 
 def single_spec(appid, handle):
