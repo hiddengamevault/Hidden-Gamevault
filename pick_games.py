@@ -18,7 +18,7 @@ HIST = os.path.join(DATA, "picked_history.json")
 OUT = os.path.join(DATA, "candidates.json")
 
 # Filters (tune here)
-TAGS = ["Co-op", "Online Co-Op", "Local Co-Op", "Co-op Campaign"]
+TAGS = ["Co-op", "Online Co-Op"]
 MIN_POSITIVE = 0.90
 MIN_REVIEWS, MAX_REVIEWS = 150, 3000
 MAX_AGE_YEARS = 4
@@ -54,6 +54,37 @@ def steamspy_pool():
         except Exception as e:
             print("steamspy tag failed", tag, e, file=sys.stderr)
         time.sleep(62)   # SteamSpy allows one list request per minute
+    return pool
+
+
+def steam_search_pool(pages=10):
+    """Newest-first Steam store search for co-op indie games, with review counts parsed from the result rows."""
+    pool = {}
+    row_re = re.compile(r'data-ds-appid="(\d+)".*?<span class="title">(.*?)</span>(.*?)</a>', re.S)
+    rev_re = re.compile(r'(\d+)% of the ([\d,]+) user reviews')
+    for tags in ("1685,492", "3843,492"):          # Co-op + Indie, Online Co-Op + Indie
+        for page in range(pages):
+            url = ("https://store.steampowered.com/search/results/?query&start=%d&count=100&sort_by=Released_DESC"
+                   "&tags=%s&category1=998&infinite=1&cc=us&l=english" % (page * 100, urllib.parse.quote(tags)))
+            try:
+                d = get(url)
+            except Exception as e:
+                print("steam search failed", tags, page, e, file=sys.stderr)
+                break
+            htm = html.unescape(d.get("results_html") or "")
+            n_rows = 0
+            for appid, name, rest in row_re.findall(htm):
+                n_rows += 1
+                m = rev_re.search(rest)
+                if not m:
+                    continue
+                pct, n = int(m.group(1)), int(m.group(2).replace(",", ""))
+                pos = round(n * pct / 100)
+                pool[int(appid)] = {"name": html.unescape(name), "positive": pos, "negative": n - pos}
+            if n_rows == 0:
+                break
+            time.sleep(1.5)
+    print(f"steam search: {len(pool)} co-op indie games with reviews", file=sys.stderr)
     return pool
 
 
@@ -129,7 +160,9 @@ def main():
     n_pick = int(os.environ.get("PICK_COUNT", "5"))
     os.makedirs(DATA, exist_ok=True)
     history = set(json.load(open(HIST))) if os.path.exists(HIST) else set()
-    cands = prefilter(steamspy_pool(), history)
+    pool = steamspy_pool()
+    pool.update(steam_search_pool())
+    cands = prefilter(pool, history)
     print(f"{len(cands)} pass the review filter", file=sys.stderr)
     today = datetime.date.today()
     picks = []
