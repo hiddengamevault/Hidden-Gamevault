@@ -18,7 +18,7 @@ HIST = os.path.join(DATA, "picked_history.json")
 OUT = os.path.join(DATA, "candidates.json")
 
 # Filters (tune here)
-TAGS = ["Co-op", "Online Co-Op"]
+TAGS = ["Co-op", "Online Co-Op", "Local Co-Op", "Co-op Campaign"]
 MIN_POSITIVE = 0.90
 MIN_REVIEWS, MAX_REVIEWS = 150, 3000
 MAX_AGE_YEARS = 4
@@ -50,9 +50,10 @@ def steamspy_pool():
             d = get("https://steamspy.com/api.php?request=tag&tag=" + urllib.parse.quote(tag), timeout=60)
             for k, v in d.items():
                 pool[int(k)] = v
+            print(f"steamspy tag {tag}: {len(d)} games", file=sys.stderr)
         except Exception as e:
             print("steamspy tag failed", tag, e, file=sys.stderr)
-        time.sleep(2)
+        time.sleep(62)   # SteamSpy allows one list request per minute
     return pool
 
 
