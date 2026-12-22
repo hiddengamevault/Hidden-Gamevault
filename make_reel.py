@@ -403,7 +403,8 @@ def motion_windows(path):
         m = sum(seg) / len(seg)
         if m < 1.2:                   # still title card
             continue
-        scored.append((m, s / fps_a))
+        dim = min(bright[s:s + span])   # a phone screen eats dark footage: prefer brighter shots
+        scored.append((min(m, 14) * min(1.0, dim / 70) ** 1.5, s / fps_a))
     scored.sort(reverse=True)
     picked = []
     for m, t in scored:
@@ -590,9 +591,7 @@ def game_facts(appid):
             print("steamspy failed:", e)
     if pos + neg == 0:                 # last resort: numbers saved when the game was picked
         try:
-            c = json.load(open(os.path.join(HERE, "data", "candidates.json")))
-            c = c if isinstance(c, list) else next(v for v in c.values() if isinstance(v, list))
-            g = next(x for x in c if int(x["appid"]) == appid)
+            g = json.load(open(os.path.join(HERE, "data", "ratings.json")))[str(appid)]
             pos = round(g["positive_pct"] * g["reviews"]); neg = g["reviews"] - pos
             print("using numbers saved at pick time:", pos, neg)
         except Exception as e:

@@ -22,7 +22,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           APPID: ${{ inputs.appid }}
         run: |
-          mkdir -p out
+          mkdir -p out && cp -r videos/voice out/voice 2>/dev/null || true
           python3 -c "import json,os; json.dump(int(os.environ['APPID']), open('spec.json','w'))"
           python3 make_reel.py spec.json out/preview.mp4
       - name: Put it on a temporary branch

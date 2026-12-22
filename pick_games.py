@@ -213,6 +213,10 @@ def main():
 
     json.dump({"week": today.isoformat(), "games": picks}, open(OUT, "w"), indent=2)
     json.dump(sorted(history | {p["appid"] for p in picks}), open(HIST, "w"))
+    rf = os.path.join(DATA, "ratings.json")      # kept for good: a reply can come weeks after the pick
+    ratings = json.load(open(rf)) if os.path.exists(rf) else {}
+    ratings.update({str(p["appid"]): {"positive_pct": p["positive_pct"], "reviews": p["reviews"]} for p in picks})
+    json.dump(ratings, open(rf, "w"), indent=1)
 
     hook = (os.environ.get("MAKE_HUB_WEBHOOK") or os.environ.get("MAKE_OUTREACH_WEBHOOK") or "").strip()
     if hook:
