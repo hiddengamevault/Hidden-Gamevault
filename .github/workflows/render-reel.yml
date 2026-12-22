@@ -43,11 +43,17 @@ jobs:
             FILES=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'reels/*.json')
           fi
           mkdir -p videos
+          failed=0
           for f in $FILES; do
             name=$(basename "$f" .json)
+            if ! python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" 2>/dev/null; then
+              echo "::warning::Skipping $f (empty or not valid JSON)"
+              continue
+            fi
             echo "Rendering $f -> videos/$name.mp4"
-            python3 make_reel.py "$f" "videos/$name.mp4"
+            python3 make_reel.py "$f" "videos/$name.mp4" || { echo "::error::Render failed for $f"; failed=1; }
           done
+          echo "FAILED=$failed" >> "$GITHUB_ENV"
 
       - name: Commit videos
         run: |
@@ -62,3 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request failed (check Settings > Pages)"
+
+      - name: Report failures
+        if: env.FAILED == '1'
+        run: exit 1
