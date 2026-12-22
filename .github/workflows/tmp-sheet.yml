@@ -1,0 +1,28 @@
+name: Temporary trailer overview
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get update -q >/dev/null && sudo apt-get install -yq ffmpeg >/dev/null
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request as u,subprocess,base64,glob
+          def app(i): return json.loads(u.urlopen(u.Request(f"https://store.steampowered.com/api/appdetails?appids={i}&cc=us&l=english",headers={"User-Agent":"Mozilla/5.0"})).read())[str(i)]["data"]
+          for i in (2680280,3962460):
+              d=app(i); print("OUT PRICE",i,json.dumps(d.get("price_overview")),d.get("header_image"))
+          import re
+          print("OUT ABOUT",re.sub(r"<[^>]+>"," ",d["about_the_game"])[:3000].replace("\n"," "))
+          print("OUT CATS",[c["description"] for c in d["categories"]])
+          for i,m in enumerate(d["movies"][:3]):
+              print("OUT MOVIE",i,m.get("name"),m.get("highlight"))
+              src=m.get("hls_h264") or m.get("dash_h264")
+              subprocess.run(["ffmpeg","-loglevel","error","-y","-i",src,"-map","0:v:0","-c","copy",f"m{i}.mp4"],capture_output=True)
+              du=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=width,height","-of","csv",f"m{i}.mp4"],capture_output=True,text=True).stdout.replace("\n"," "); print("OUT INFO",i,du)
+              subprocess.run(["ffmpeg","-loglevel","error","-y","-i",f"m{i}.mp4","-vf","fps=2,scale=240:135,tile=10x9","-q:v","7",f"s{i}_%d.jpg"])
+              for f in sorted(glob.glob(f"s{i}_*.jpg")):
+                  b=base64.b64encode(open(f,"rb").read()).decode()
+                  for k in range(0,len(b),4000): print("B64",f,b[k:k+4000])
+          P
