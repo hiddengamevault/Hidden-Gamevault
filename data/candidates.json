@@ -1,20 +1,4 @@
 {
   "week": "2026-12-22",
-  "games": [
-    {
-      "week": "2026-12-22",
-      "appid": 1660960,
-      "name": "Windswept",
-      "developer": "WeatherFell",
-      "publisher": "Top Hat Studios, Inc., Doyoyo Games",
-      "positive_pct": 0.9228,
-      "reviews": 492,
-      "price": "$13.99",
-      "release_date": "Nov 11, 2025",
-      "steam_url": "https://store.steampowered.com/app/1660960/",
-      "website": "",
-      "email": "weatherfell@gmail.com",
-      "email_source": "Steam support email"
-    }
-  ]
+  "games": []
 }
