@@ -1,0 +1,32 @@
+name: Preview reel (not published)
+# Renders one game for checking. The video is only attached to the run; nothing is added to the site or posted.
+on:
+  workflow_dispatch:
+    inputs:
+      appid:
+        description: Steam app id
+        required: true
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow && sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          APPID: ${{ inputs.appid }}
+        run: |
+          mkdir -p out
+          python3 -c "import json,os; json.dump(int(os.environ['APPID']), open('spec.json','w'))"
+          python3 make_reel.py spec.json out/preview.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: out
+          retention-days: 3

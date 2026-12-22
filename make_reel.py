@@ -5,6 +5,7 @@ Default style "type": text types out letter by letter with a cursor. Style "pop"
 (centred; Instagram's right-hand buttons sit past ~950) and y 230..1440."""
 import json, os, re, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont
+import voice
 
 W, H = 1080, 1920
 BG, PANEL, GOLD, TEXT, MUTED = (14, 18, 32), (21, 27, 48), (232, 184, 75), (242, 244, 248), (169, 177, 192)
@@ -335,6 +336,7 @@ def draw_gauge(im, g, t):
 CUT = 1.3            # seconds per cut inside a footage scene
 WIN = 1.5            # analysed window length
 FG_Y, FG_H = 420, 1000
+CAP_Y = 1240          # spoken captions: low on the footage, above the pill
 _TRAILERS, _WINDOWS, _CURSOR = {}, {}, {}
 
 def _steam_trailer_url(appid):
@@ -440,6 +442,25 @@ def outlined(d, xy, text, font, fill, stroke=None):
     d.text(xy, text, font=font, fill=fill, anchor="mm",
            stroke_width=stroke if stroke is not None else max(4, font.size // 12), stroke_fill=(0, 0, 0))
 
+def draw_captions(d, s, t):
+    """Spoken words, two or three at a time; the word being said is gold."""
+    groups = s.get("captions") or []
+    now = None
+    for g in groups:
+        if g[0][1] <= t + 0.03:
+            now = g
+    if not now:
+        return
+    txt = [w[0].strip(".,!?").upper() if len(w[0]) > 1 else w[0].upper() for w in now]
+    f = font_fit(d, " ".join(txt), FONT, 96, MAXW)
+    sp = d.textlength(" ", font=f)
+    x = CX - (sum(d.textlength(w, font=f) for w in txt) + sp * (len(txt) - 1)) / 2
+    cur = max((i for i, w in enumerate(now) if w[1] <= t + 0.03), default=0)
+    for i, w in enumerate(txt):
+        d.text((x, CAP_Y), w, font=f, fill=GOLD if i == cur else (255, 255, 255), anchor="lm",
+               stroke_width=max(6, f.size // 10), stroke_fill=(0, 0, 0))
+        x += d.textlength(w, font=f) + sp
+
 def footage_overlay(im, s, t, first, handle):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -482,6 +503,7 @@ def footage_overlay(im, s, t, first, handle):
         d.rounded_rectangle((CX - tw / 2 - 34, y - 46, CX + tw / 2 + 34, y + 46), radius=46,
                             fill=(14, 18, 32, int(235 * u)), outline=GOLD + (int(255 * u),), width=4)
         d.text((CX, y), txt, font=pf, fill=GOLD + (int(255 * u),), anchor="mm")
+    draw_captions(d, s, t)
     d.text((CX, 1505), handle, font=ImageFont.truetype(FONT_REG, 38), fill=(220, 224, 232, 200), anchor="mm")
     if a < 1:
         ov.putalpha(ov.getchannel("A").point(lambda v: int(v * (0.2 + 0.8 * a))))
@@ -563,7 +585,7 @@ def game_facts(appid):
     price = "FREE" if d.get("is_free") else (po.get("final_formatted") or "")
     if po.get("discount_percent"):
         price += f" (-{po['discount_percent']}%)"
-    return dict(name=d.get("name", f"App {appid}"), developer=", ".join(d.get("developers") or []),
+    return dict(genres=[g.get("description") for g in d.get("genres") or []], name=d.get("name", f"App {appid}"), developer=", ".join(d.get("developers") or []),
                 pct=pct, reviews=n, coop=coop, price=price)
 
 def single_spec(appid, handle):
@@ -579,7 +601,37 @@ def single_spec(appid, handle):
         {"dur": 4.0, "appid": appid, "kicker": "", "big": f["coop"], "sub": f["price"], "tag": "ON STEAM"},
         {"dur": 2.5, "appid": appid, "kicker": "", "big": "TAG YOUR CO-OP PARTNER", "sub": "FOLLOW FOR MORE CO-OP GAMES"},
     ]
-    return {"handle": handle, "fps": 30, "scenes": scenes}, f
+    return {"handle": handle, "fps": 30, "scenes": scenes}, f, hook
+
+def add_voice(spec, f, hook, appid, cache_dir, tmp):
+    """Re-time the four scenes to the voiceover and attach captions. Leaves spec alone if there is no voice."""
+    parts = voice.script_for(appid, f, hook)
+    got = voice.speak(" ".join(parts), cache_dir)
+    if not got:
+        return False
+    audio, al = got
+    ws = voice.words_of(al)
+    starts = voice.part_starts(parts, ws) + [ws[-1][2] + 0.7]
+    fps = spec["fps"]
+    cuts = [round(x * fps) for x in starts]
+    sc = spec["scenes"]
+    rating, revs = sc[1]["sub"], sc[1]["tag"]
+    sc[0]["big"] = parts[0].strip().rstrip(".").upper()
+    sc[1].update(sub=f["price"], tag="ON STEAM")
+    sc[2].update(sub=rating, tag=revs)
+    sc[3]["big"] = parts[3].strip().rstrip(".").upper()
+    for i, s in enumerate(sc):
+        a, b = cuts[i] / fps, cuts[i + 1] / fps
+        s["dur"] = max(0.5, b - a)
+        if i in (1, 2):                 # first and last scene already show the spoken line as the headline
+            mine = [(w, x - a, y - a) for w, x, y in ws if a - 0.01 <= x < b - 0.01]
+            s["captions"] = voice.chunks(mine)
+    mp3 = os.path.join(tmp, "voice.mp3")
+    open(mp3, "wb").write(audio)
+    spec["voice"] = mp3
+    f["ai_voice"] = True
+    f["script"] = parts
+    return True
 
 def single_caption(f):
     lines = []
@@ -594,15 +646,19 @@ def single_caption(f):
     lines.append("Tag the friend you'd play this with.")
     if f["developer"]:
         lines.append(f"Footage: official trailer by {f['developer']}, used with permission.")
+    if f.get("ai_voice"):
+        lines.append("Voiceover: AI-generated.")
     lines.append("#coopgames #indiegames #steamgames" + (" #hiddengems" if hidden else ""))
     return "\n\n".join(lines) + "\n"
 
 def main(spec_path, out):
     spec = json.load(open(spec_path))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    tmp = tempfile.mkdtemp()
     if isinstance(spec, (int, float, str)) or (isinstance(spec, dict) and spec.get("template") == "single"):
         appid = int(spec["appid"] if isinstance(spec, dict) else spec)
-        spec, facts = single_spec(appid, "@hidden_gamevault")
+        spec, facts, hook = single_spec(appid, "@hidden_gamevault")
+        add_voice(spec, facts, hook, appid, os.path.join(os.path.dirname(os.path.abspath(out)), "voice"), tmp)
         cap = os.path.splitext(out)[0] + ".caption.txt"
         open(cap, "w").write(single_caption(facts))
         json.dump(facts, open(os.path.splitext(out)[0] + ".facts.json", "w"), indent=1)
@@ -610,7 +666,6 @@ def main(spec_path, out):
     fps = spec.get("fps", 30)
     handle = spec.get("handle", "")
     style = spec.get("style", "type")   # "type" = typewriter, "pop" = word pop-in with count-up
-    tmp = tempfile.mkdtemp()
     files = []
     n = len(spec["scenes"])
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
@@ -669,10 +724,15 @@ def main(spec_path, out):
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in files))
     tmp_out = out + ".tmp.mp4"
-    # Instagram API wants: moov atom first (faststart), no edit list, AAC audio. Add a silent AAC track.
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
+    # Instagram API wants: moov atom first (faststart), no edit list, AAC audio. Silent track when there is no voice.
+    if spec.get("voice"):
+        audio_in = ["-i", spec["voice"]]
+        audio_fx = ["-af", "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100,apad", "-ac", "2"]
+    else:
+        audio_in = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+        audio_fx = []
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst] + audio_in +
+                   ["-map", "0:v", "-map", "1:a", "-c:v", "copy"] + audio_fx + ["-c:a", "aac", "-b:a", "128k", "-shortest",
                     "-movflags", "+faststart", "-use_editlist", "0", tmp_out], check=True)
     os.rename(tmp_out, out)
     print("wrote", out)

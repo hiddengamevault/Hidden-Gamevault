@@ -1,0 +1,21 @@
+{
+  "_help": "Optional hand-written voiceovers, keyed by Steam app id. Four parts: hook, what, proof, cta. {name} {pct} {reviews} are filled from Steam. Games not listed use the automatic template.",
+  "3883570": {
+    "hook": "This board game is trying to kill you.",
+    "what": "In {name}, every dice roll summons something worse, and up to six friends have to escape the house.",
+    "proof": "It's {pct}% positive on Steam, and still in early access.",
+    "cta": "Tag the friend you'd leave behind."
+  },
+  "5404010": {
+    "hook": "Eight friends. One brutal dungeon.",
+    "what": "{name} is a dark action RPG with eight classes, a mountain of loot, and a pet fox that picks it up for you.",
+    "proof": "{pct}% positive on Steam, with only {reviews} reviews so far.",
+    "cta": "Tag your co-op partner."
+  },
+  "4656000": {
+    "hook": "One can't see. One can't hear. One can't talk.",
+    "what": "In {name}, you're three monkeys trying to defuse one bomb before the clock runs out.",
+    "proof": "It's {pct}% positive on Steam, and you need exactly three players.",
+    "cta": "Tag your other two monkeys."
+  }
+}

@@ -36,6 +36,8 @@ jobs:
           sudo apt-get install -y ffmpeg
           
       - name: Render changed specs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             FILES=$(ls reels/*.json)
