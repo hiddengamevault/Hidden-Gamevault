@@ -3,7 +3,7 @@
 send each to a Make webhook (one request per game), and remember what was sent.
 
 Env:
-  MAKE_OUTREACH_WEBHOOK  Make custom-webhook URL (GitHub secret). If empty, nothing is sent.
+  MAKE_HUB_WEBHOOK       Make hub webhook URL (GitHub secret). Each pick is sent as {"kind":"pick", ...}.
   PICK_COUNT             games per week (default 5)
 Data files (committed by the workflow):
   data/picked_history.json   app ids already picked (never picked twice)
@@ -214,10 +214,10 @@ def main():
     json.dump({"week": today.isoformat(), "games": picks}, open(OUT, "w"), indent=2)
     json.dump(sorted(history | {p["appid"] for p in picks}), open(HIST, "w"))
 
-    hook = os.environ.get("MAKE_OUTREACH_WEBHOOK", "").strip()
+    hook = (os.environ.get("MAKE_HUB_WEBHOOK") or os.environ.get("MAKE_OUTREACH_WEBHOOK") or "").strip()
     if hook:
         for p in picks:
-            body = json.dumps(p).encode()
+            body = json.dumps(dict(p, kind="pick")).encode()
             req = urllib.request.Request(hook, data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 print("webhook", p["appid"], r.status, file=sys.stderr)

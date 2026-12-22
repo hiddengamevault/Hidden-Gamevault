@@ -1,0 +1,26 @@
+name: Hub tick
+# Wakes the Make "Hub" scenario. Make's free plan allows only two active scenarios,
+# so one webhook scenario does all sheet work and GitHub supplies the clock.
+on:
+  schedule:
+    - cron: "7 15 * * *"      # 7:07 AM Pacific: send approved emails, queue granted games, render
+    - cron: "7 21 * * *"      # 1:07 PM Pacific: same again
+    - cron: "3 2 * * 2-6"     # 6:03 PM Pacific Mon-Fri: same, and post one Ready reel
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Also post one Ready reel now"
+        type: boolean
+        default: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the Make hub
+        env:
+          HOOK: ${{ secrets.MAKE_HUB_WEBHOOK }}
+          POST: ${{ github.event_name == 'workflow_dispatch' && inputs.post || github.event.schedule == '3 2 * * 2-6' }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Add the MAKE_HUB_WEBHOOK secret"; exit 1; fi
+          curl -fsS -X POST "$HOOK" -H "Content-Type: application/json" \
+            -d "{\"kind\":\"tick\",\"post\":$POST,\"date\":\"$(date -u +%F)\"}"

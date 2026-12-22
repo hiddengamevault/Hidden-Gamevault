@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Pick this week's games
         env:
-          MAKE_OUTREACH_WEBHOOK: ${{ secrets.MAKE_OUTREACH_WEBHOOK }}
+          MAKE_HUB_WEBHOOK: ${{ secrets.MAKE_HUB_WEBHOOK }}
           PICK_COUNT: "10"
         run: python3 pick_games.py
       - name: Save history
