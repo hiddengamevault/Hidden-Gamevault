@@ -3,7 +3,7 @@
 Usage: python3 make_reel.py reel.json out.mp4
 Default style "type": text types out letter by letter with a cursor. Style "pop": words pop in, numbers count up. Both end with a slow push-in. Text stays inside x 160..920
 (centred; Instagram's right-hand buttons sit past ~950) and y 230..1440."""
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile, time
 from PIL import Image, ImageDraw, ImageFont
 import voice
 
@@ -560,7 +560,17 @@ HIDDEN_MAX_REVIEWS = 1000
 def _get_json(url):
     import urllib.request
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace"))
+    for k in range(4):
+        try:
+            r = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace"))
+            if r:
+                return r
+            why = "empty answer"
+        except Exception as e:
+            why = e
+        print(f"retry {k + 1}: {url.split('?')[0]} ({why})")
+        time.sleep(5 * (k + 1))
+    raise RuntimeError(f"no answer from {url.split('?')[0]}: {why}")
 
 def game_facts(appid):
     d = (_get_json(f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=us&l=english").get(str(appid)) or {}).get("data") or {}
@@ -568,14 +578,25 @@ def game_facts(appid):
     try:
         q = _get_json(f"https://store.steampowered.com/appreviews/{appid}?json=1&language=all&purchase_type=all&num_per_page=0&filter=all").get("query_summary") or {}
         pos, neg = int(q.get("total_positive") or 0), int(q.get("total_negative") or 0)
-    except Exception:
-        pass
+        print("steam reviews:", pos, neg)
+    except Exception as e:
+        print("steam reviews failed:", e)
     if pos + neg == 0:
         try:
             sp = _get_json(f"https://steamspy.com/api.php?request=appdetails&appid={appid}")
             pos, neg = int(sp.get("positive") or 0), int(sp.get("negative") or 0)
-        except Exception:
-            pass
+            print("steamspy reviews:", pos, neg)
+        except Exception as e:
+            print("steamspy failed:", e)
+    if pos + neg == 0:                 # last resort: numbers saved when the game was picked
+        try:
+            c = json.load(open(os.path.join(HERE, "data", "candidates.json")))
+            c = c if isinstance(c, list) else next(v for v in c.values() if isinstance(v, list))
+            g = next(x for x in c if int(x["appid"]) == appid)
+            pos = round(g["positive_pct"] * g["reviews"]); neg = g["reviews"] - pos
+            print("using numbers saved at pick time:", pos, neg)
+        except Exception as e:
+            print("no saved numbers:", e)
     n = pos + neg
     pct = min(round(100 * pos / n), 99 if pos < n else 100) if n else None
     cats = {c.get("id") for c in d.get("categories") or []}
