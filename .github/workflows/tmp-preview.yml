@@ -14,7 +14,7 @@ jobs:
           mkdir -p out && cp -r videos/voice out/voice
           echo 2680280 > spec.json
           python3 make_reel.py spec.json out/p.mp4
-          ffmpeg -loglevel error -y -i out/p.mp4 -vf "fps=4,scale=200:-1,tile=12x4" -q:v 6 s%d.jpg
+          ffmpeg -loglevel error -y -i out/p.mp4 -vf "fps=6,scale=170:-1,tile=14x5" -q:v 6 s%d.jpg
           for f in s*.jpg; do base64 -w 4000 $f | sed "s/^/B64 $f /"; done
       - run: |
           cp out/voice/*.json videos/voice/

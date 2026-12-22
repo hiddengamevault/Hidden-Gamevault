@@ -513,7 +513,7 @@ def footage_overlay(im, s, t, first, handle):
     return im.convert("RGB")
 
 # ---------- hand-directed reels: data/directed/<appid>.json ----------
-D_Y, D_H, D_CAP = 230, 1250, 1300        # taller picture, captions low on it
+D_Y, D_H, D_CAP = 230, 1250, 1190        # taller picture, captions low on it
 
 def directed_frames(path, start, length, fps, pos):
     vf = (f"[0:v]fps={fps},split[a][b];"
@@ -564,9 +564,15 @@ def render_directed_scene(s, handle, dur, fps, enc_stdin, tmp):
         raise RuntimeError("no trailer")
     total = max(1, int(round(dur * fps)))
     shots = s["shots"]
-    edges = [round(total * i / len(shots)) for i in range(len(shots) + 1)]
+    fixed = sum(x[2] for x in shots if len(x) > 2)
+    free = max(0.1, dur - fixed) / max(1, sum(len(x) < 3 for x in shots))
+    edges, acc = [0], 0.0
+    for x in shots:
+        acc += x[2] if len(x) > 2 else free
+        edges.append(min(total, round(acc * fps)))
+    edges[-1] = total
     fr = None
-    for (st, pos), a, b in zip(shots, edges, edges[1:]):
+    for (st, pos, *_), a, b in zip(shots, edges, edges[1:]):
         src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos)
         for k in range(a, b):
             fr = next(src, fr)
