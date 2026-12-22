@@ -17,5 +17,11 @@
     "what": "In {name}, you're three monkeys trying to defuse one bomb before the clock runs out.",
     "proof": "It's {pct}% positive on Steam, and you need exactly three players.",
     "cta": "Tag your other two monkeys."
+  },
+  "2680280": {
+    "hook": "This cute cardboard world is bleeding.",
+    "what": "In {name}, you team up online with a magic pencil and a shotgun to find out why.",
+    "proof": "It's {pct}% positive on Steam, from over a thousand reviews.",
+    "cta": "Tag your co-op partner."
   }
 }
