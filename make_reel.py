@@ -519,9 +519,84 @@ def render_footage_scene(s, first, handle, dur, fps, enc_stdin, tmp):
             j += 1
             k += 1
 
+# ---------- one-game template: spec file holds just the Steam app id (or {"template":"single","appid":N}) ----------
+HOOKS = [
+    "THE CO-OP GAME NOBODY TALKS ABOUT",
+    "YOUR FRIENDS HAVEN'T FOUND THIS YET",
+    "PLAY THIS WITH YOUR BEST FRIEND",
+    "A CO-OP GEM MOST PLAYERS MISSED",
+    "SAVE THIS FOR GAME NIGHT",
+]
+
+def _get_json(url):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace"))
+
+def game_facts(appid):
+    d = (_get_json(f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=us&l=english").get(str(appid)) or {}).get("data") or {}
+    pos = neg = 0
+    try:
+        q = _get_json(f"https://store.steampowered.com/appreviews/{appid}?json=1&language=all&purchase_type=all&num_per_page=0&filter=all").get("query_summary") or {}
+        pos, neg = int(q.get("total_positive") or 0), int(q.get("total_negative") or 0)
+    except Exception:
+        pass
+    if pos + neg == 0:
+        try:
+            sp = _get_json(f"https://steamspy.com/api.php?request=appdetails&appid={appid}")
+            pos, neg = int(sp.get("positive") or 0), int(sp.get("negative") or 0)
+        except Exception:
+            pass
+    n = pos + neg
+    pct = min(round(100 * pos / n), 99 if pos < n else 100) if n else None
+    cats = {c.get("id") for c in d.get("categories") or []}
+    online, local = bool(cats & {38}), bool(cats & {39, 24})
+    coop = "ONLINE + LOCAL CO-OP" if online and local else "ONLINE CO-OP" if online else "LOCAL CO-OP" if local else "CO-OP"
+    po = d.get("price_overview") or {}
+    price = "FREE" if d.get("is_free") else (po.get("final_formatted") or "")
+    if po.get("discount_percent"):
+        price += f" (-{po['discount_percent']}%)"
+    return dict(name=d.get("name", f"App {appid}"), developer=", ".join(d.get("developers") or []),
+                pct=pct, reviews=n, coop=coop, price=price)
+
+def single_spec(appid, handle):
+    f = game_facts(appid)
+    name = f["name"].upper().replace('"', "")
+    rating = f"{f['pct']}% POSITIVE" if f["pct"] is not None else ""
+    revs = f"{f['reviews']:,} REVIEWS" if f["reviews"] else ""
+    hook = HOOKS[appid % len(HOOKS)]
+    scenes = [
+        {"dur": 2.2, "appid": appid, "kicker": "  ·  ".join(x for x in (rating, revs) if x), "big": hook},
+        {"dur": 4.5, "appid": appid, "kicker": "", "big": name, "sub": rating, "tag": revs},
+        {"dur": 4.0, "appid": appid, "kicker": "", "big": f["coop"], "sub": f["price"], "tag": "ON STEAM"},
+        {"dur": 2.5, "appid": appid, "kicker": "", "big": "TAG YOUR CO-OP PARTNER", "sub": "FOLLOW FOR MORE HIDDEN GEMS"},
+    ]
+    return {"handle": handle, "fps": 30, "scenes": scenes}, f
+
+def single_caption(f):
+    lines = []
+    if f["pct"] is not None and f["reviews"]:
+        lines.append(f"{f['name']} sits at {f['pct']}% positive from {f['reviews']:,} Steam reviews, and it's still flying under the radar.")
+    else:
+        lines.append(f"{f['name']} is a co-op game on Steam that's still flying under the radar.")
+    detail = f["coop"].lower().replace("co-op", "co-op").capitalize()
+    lines.append(f"{detail}." + (f" {f['price']} on Steam right now (US price when this was made)." if f["price"] else ""))
+    lines.append("Tag the friend you'd play this with.")
+    if f["developer"]:
+        lines.append(f"Footage: official trailer by {f['developer']}, used with permission.")
+    lines.append("#coopgames #indiegames #steamgames #hiddengems")
+    return "\n\n".join(lines) + "\n"
+
 def main(spec_path, out):
     spec = json.load(open(spec_path))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    if isinstance(spec, (int, float, str)) or (isinstance(spec, dict) and spec.get("template") == "single"):
+        appid = int(spec["appid"] if isinstance(spec, dict) else spec)
+        spec, facts = single_spec(appid, "@hidden_gamevault")
+        cap = os.path.splitext(out)[0] + ".caption.txt"
+        open(cap, "w").write(single_caption(facts))
+        json.dump(facts, open(os.path.splitext(out)[0] + ".facts.json", "w"), indent=1)
+        print("wrote", cap)
     fps = spec.get("fps", 30)
     handle = spec.get("handle", "")
     style = spec.get("style", "type")   # "type" = typewriter, "pop" = word pop-in with count-up
