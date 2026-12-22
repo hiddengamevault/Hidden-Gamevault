@@ -1,7 +1,25 @@
 {
-  "updated": "2026-12-20",
-  "note": "This week's hidden gems, plus Steam Winter Sale picks (sale ends Jan 4)",
+  "updated": "2026-12-22",
+  "note": "Co-op picks from our Reels, hidden gems and Steam Winter Sale deals (sale ends Jan 4)",
   "picks": [
+    {
+      "title": "PAPERHEAD",
+      "price": "$14.99",
+      "was": "$19.99",
+      "tag": "25% off, co-op shooter, 96% positive",
+      "sale_end": "2027-01-04",
+      "url": "https://store.steampowered.com/app/2680280/",
+      "affiliate": false
+    },
+    {
+      "title": "THE CANON OF BALLS",
+      "price": "$2.99",
+      "was": "$3.99",
+      "tag": "25% off, co-op platformer, 98% positive",
+      "sale_end": "2027-01-04",
+      "url": "https://store.steampowered.com/app/3962460/",
+      "affiliate": false
+    },
     {
       "title": "Funeral for the Sun",
       "price": "$15.99",
@@ -32,7 +50,7 @@
       "was": "$19.99",
       "tag": "25% off",
       "sale_end": "2027-01-04",
-      "url": "https://store.steampowered.com/search/?term=Hollow+Knight+Silksong",
+      "url": "https://store.steampowered.com/app/1030300/",
       "affiliate": false
     },
     {
@@ -41,7 +59,7 @@
       "was": "$29.99",
       "tag": "50% off, puzzle and mystery",
       "sale_end": "2027-01-04",
-      "url": "https://store.steampowered.com/search/?term=Blue+Prince",
+      "url": "https://store.steampowered.com/app/1569580/",
       "affiliate": false
     },
     {
@@ -50,7 +68,7 @@
       "was": "$24.99",
       "tag": "20% off, Early Access",
       "sale_end": "2027-01-04",
-      "url": "https://store.steampowered.com/search/?term=Slay+the+Spire+2",
+      "url": "https://store.steampowered.com/app/2868840/",
       "affiliate": false
     }
   ]
