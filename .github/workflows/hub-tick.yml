@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "7 15 * * *"      # 7:07 AM Pacific: send approved emails, queue granted games, render
     - cron: "7 21 * * *"      # 1:07 PM Pacific: same again
-    - cron: "3 2 * * 2-6"     # 6:03 PM Pacific Mon-Fri: same, and post one Ready reel
+    - cron: "3 2 * * 2,4,6"     # 6:03 PM Pacific Mon, Wed, Fri: same, and post one Ready reel
   workflow_dispatch:
     inputs:
       post:
@@ -19,7 +19,7 @@ jobs:
       - name: Call the Make hub
         env:
           HOOK: ${{ secrets.MAKE_HUB_WEBHOOK }}
-          POST: ${{ github.event_name == 'workflow_dispatch' && inputs.post || github.event.schedule == '3 2 * * 2-6' }}
+          POST: ${{ github.event_name == 'workflow_dispatch' && inputs.post || github.event.schedule == '3 2 * * 2,4,6' }}
         run: |
           if [ -z "$HOOK" ]; then echo "::error::Add the MAKE_HUB_WEBHOOK secret"; exit 1; fi
           curl -fsS -X POST "$HOOK" -H "Content-Type: application/json" \
