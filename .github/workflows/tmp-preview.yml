@@ -1,0 +1,22 @@
+name: Temporary PAPERHEAD preview
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && sudo apt-get update -q >/dev/null && sudo apt-get install -yq ffmpeg >/dev/null
+      - env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          mkdir -p out && cp -r videos/voice out/voice
+          echo 2680280 > spec.json
+          python3 make_reel.py spec.json out/p.mp4
+          ffmpeg -loglevel error -y -i out/p.mp4 -vf "fps=4,scale=200:-1,tile=12x4" -q:v 6 s%d.jpg
+          for f in s*.jpg; do base64 -w 4000 $f | sed "s/^/B64 $f /"; done
+      - run: |
+          cp out/voice/*.json videos/voice/
+          git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"
+          git add videos/voice; git diff --cached --quiet || { git commit -qm "Save PAPERHEAD voice"; git pull -q --rebase; git push -q; }

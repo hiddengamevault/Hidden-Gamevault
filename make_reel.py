@@ -443,7 +443,7 @@ def outlined(d, xy, text, font, fill, stroke=None):
     d.text(xy, text, font=font, fill=fill, anchor="mm",
            stroke_width=stroke if stroke is not None else max(4, font.size // 12), stroke_fill=(0, 0, 0))
 
-def draw_captions(d, s, t):
+def draw_captions(d, s, t, cap_y=None):
     """Spoken words, two or three at a time; the word being said is gold."""
     groups = s.get("captions") or []
     now = None
@@ -458,7 +458,7 @@ def draw_captions(d, s, t):
     x = CX - (sum(d.textlength(w, font=f) for w in txt) + sp * (len(txt) - 1)) / 2
     cur = max((i for i, w in enumerate(now) if w[1] <= t + 0.03), default=0)
     for i, w in enumerate(txt):
-        d.text((x, CAP_Y), w, font=f, fill=GOLD if i == cur else (255, 255, 255), anchor="lm",
+        d.text((x, cap_y or CAP_Y), w, font=f, fill=GOLD if i == cur else (255, 255, 255), anchor="lm",
                stroke_width=max(6, f.size // 10), stroke_fill=(0, 0, 0))
         x += d.textlength(w, font=f) + sp
 
@@ -511,6 +511,113 @@ def footage_overlay(im, s, t, first, handle):
     im = im.convert("RGBA")
     im.alpha_composite(ov)
     return im.convert("RGB")
+
+# ---------- hand-directed reels: data/directed/<appid>.json ----------
+D_Y, D_H, D_CAP = 230, 1250, 1300        # taller picture, captions low on it
+
+def directed_frames(path, start, length, fps, pos):
+    vf = (f"[0:v]fps={fps},split[a][b];"
+          f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.3[bg];"
+          f"[b]scale=-2:{D_H}:flags=lanczos,crop={W}:{D_H}:(iw-{W})*{pos}:0[fg];[bg][fg]overlay=0:{D_Y},format=rgb24")
+    p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{length:.3f}", "-i", path,
+                          "-filter_complex", vf, "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    size = W * H * 3
+    try:
+        while True:
+            b = p.stdout.read(size)
+            if len(b) < size:
+                break
+            yield Image.frombytes("RGB", (W, H), b)
+    finally:
+        p.kill()
+        p.wait()
+
+def directed_overlay(im, s, t, handle):
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    head = s.get("headline")
+    if head:
+        l1, l2 = split_two(head.split(" "))
+        f = min((font_fit(d, x, FONT, 128, MAXW) for x in (l1, l2)), key=lambda x: x.size)
+        outlined(d, (CX, 330), l1, f, GOLD)
+        outlined(d, (CX, 330 + int(f.size * 1.08)), l2, f, GOLD)
+    elif s.get("title"):
+        u = 1.0 if s.get("title_on") else ease(t / 0.2)
+        f = font_fit(d, s["title"], FONT, int(128 * (0.8 + 0.2 * u)), MAXW)
+        outlined(d, (CX, 330), s["title"], f, (255, 255, 255))
+    if s.get("pill"):
+        pf = font_fit(d, s["pill"], FONT, 50, MAXW - 60)
+        tw = d.textlength(s["pill"], font=pf)
+        y = D_Y + D_H - 60
+        d.rounded_rectangle((CX - tw / 2 - 34, y - 46, CX + tw / 2 + 34, y + 46), radius=46, fill=(14, 18, 32, 235), outline=GOLD + (255,), width=4)
+        d.text((CX, y), s["pill"], font=pf, fill=GOLD + (255,), anchor="mm")
+    if not head:
+        draw_captions(d, s, t, D_CAP)
+    d.text((CX, 1535), handle, font=ImageFont.truetype(FONT_REG, 38), fill=(220, 224, 232, 200), anchor="mm")
+    im = im.convert("RGBA")
+    im.alpha_composite(ov)
+    return im.convert("RGB")
+
+def render_directed_scene(s, handle, dur, fps, enc_stdin, tmp):
+    path = get_trailer(int(s["appid"]), tmp)
+    if not path:
+        raise RuntimeError("no trailer")
+    total = max(1, int(round(dur * fps)))
+    shots = s["shots"]
+    edges = [round(total * i / len(shots)) for i in range(len(shots) + 1)]
+    fr = None
+    for (st, pos), a, b in zip(shots, edges, edges[1:]):
+        src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos)
+        for k in range(a, b):
+            fr = next(src, fr)
+            if fr is None:
+                raise RuntimeError(f"no picture at {st}")
+            z = 1.0 + 0.06 * (1 - ease((k - a) / fps / 0.2))
+            im = fr
+            if z > 1.001:
+                w2, h2 = int(W * z), int(H * z)
+                x, y = (w2 - W) // 2, (h2 - H) // 2
+                im = fr.resize((w2, h2), Image.BILINEAR).crop((x, y, x + W, y + H))
+            enc_stdin.write(directed_overlay(im, s, k / fps, handle).tobytes())
+        src.close()
+
+def directed_spec(appid, handle, cache_dir, tmp):
+    """(spec, facts, caption) from data/directed/<appid>.json, or None when there is no plan or no voice."""
+    p = os.path.join(HERE, "data", "directed", f"{appid}.json")
+    if not os.path.exists(p):
+        return None
+    plan = json.load(open(p))
+    f = game_facts(appid)
+    fill = {"pct": str(f["pct"]), "reviews": f"{f['reviews']:,}", "developer": f["developer"]}
+    def put(t):
+        for a, b in fill.items():
+            t = t.replace("{" + a + "}", b)
+        return t
+    parts = [put(l["say"]) for l in plan["lines"]]
+    got = voice.speak(" ".join(parts), cache_dir)
+    if not got:
+        return None
+    audio, al = got
+    ws = voice.words_of(al)
+    fps = 30
+    starts = voice.part_starts(parts, ws) + [ws[-1][2] + 0.8]
+    cuts = [round(x * fps) for x in starts]
+    scenes, last = [], None
+    for i, l in enumerate(plan["lines"]):
+        a, b = cuts[i] / fps, cuts[i + 1] / fps
+        mine = [(w, x - a, y - a) for w, x, y in ws if a - 0.01 <= x < b - 0.01]
+        pill = l.get("pill")
+        if pill and "{pct}" in pill and f["pct"] is None:
+            pill = None
+        scenes.append({"appid": appid, "dur": b - a, "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
+                       "title_on": bool(l.get("title")) and l.get("title") == last, "pill": put(pill) if pill else None,
+                       "captions": voice.chunks(mine), "big": l.get("headline") or l.get("title") or "", "sub": "", "kicker": ""})
+        last = l.get("title")
+        print(f"line {i}: {a:.2f}-{b:.2f}s  {parts[i]}")
+    mp3 = os.path.join(tmp, "voice.mp3")
+    open(mp3, "wb").write(audio)
+    f.update(ai_voice=True, script=parts)
+    return {"handle": handle, "fps": fps, "scenes": scenes, "voice": mp3}, f, put(plan["caption"])
 
 def render_footage_scene(s, first, handle, dur, fps, enc_stdin, tmp):
     appid = int(s["appid"])
@@ -677,10 +784,16 @@ def main(spec_path, out):
     tmp = tempfile.mkdtemp()
     if isinstance(spec, (int, float, str)) or (isinstance(spec, dict) and spec.get("template") == "single"):
         appid = int(spec["appid"] if isinstance(spec, dict) else spec)
-        spec, facts, hook = single_spec(appid, "@hidden_gamevault")
-        add_voice(spec, facts, hook, appid, os.path.join(os.path.dirname(os.path.abspath(out)), "voice"), tmp)
+        cache = os.path.join(os.path.dirname(os.path.abspath(out)), "voice")
+        directed = directed_spec(appid, "@hidden_gamevault", cache, tmp)
+        if directed:
+            spec, facts, text = directed
+        else:
+            spec, facts, hook = single_spec(appid, "@hidden_gamevault")
+            add_voice(spec, facts, hook, appid, cache, tmp)
+            text = single_caption(facts)
         cap = os.path.splitext(out)[0] + ".caption.txt"
-        open(cap, "w").write(single_caption(facts))
+        open(cap, "w").write(text)
         json.dump(facts, open(os.path.splitext(out)[0] + ".facts.json", "w"), indent=1)
         print("wrote", cap)
     fps = spec.get("fps", 30)
@@ -721,7 +834,10 @@ def main(spec_path, out):
         done = False
         if s.get("appid"):
             try:
-                render_footage_scene(s, i == 0, handle, dur, fps, enc.stdin, tmp)
+                if s.get("shots"):
+                    render_directed_scene(s, handle, dur, fps, enc.stdin, tmp)
+                else:
+                    render_footage_scene(s, i == 0, handle, dur, fps, enc.stdin, tmp)
                 done = True
             except Exception as e:
                 print(f"scene {i}: footage unavailable ({e}), using a graphic card", file=sys.stderr)
