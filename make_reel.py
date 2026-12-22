@@ -521,12 +521,19 @@ def render_footage_scene(s, first, handle, dur, fps, enc_stdin, tmp):
 
 # ---------- one-game template: spec file holds just the Steam app id (or {"template":"single","appid":N}) ----------
 HOOKS = [
-    "THE CO-OP GAME NOBODY TALKS ABOUT",
     "YOUR FRIENDS HAVEN'T FOUND THIS YET",
     "PLAY THIS WITH YOUR BEST FRIEND",
     "A CO-OP GEM MOST PLAYERS MISSED",
     "SAVE THIS FOR GAME NIGHT",
 ]
+
+# Neutral hooks for games that already have an audience: never call those "missed" or "hidden".
+HOOKS_KNOWN = [
+    "PLAY THIS WITH YOUR BEST FRIEND",
+    "SAVE THIS FOR GAME NIGHT",
+    "YOUR NEXT CO-OP NIGHT, SORTED",
+]
+HIDDEN_MAX_REVIEWS = 1000
 
 def _get_json(url):
     import urllib.request
@@ -564,27 +571,30 @@ def single_spec(appid, handle):
     name = f["name"].upper().replace('"', "")
     rating = f"{f['pct']}% POSITIVE" if f["pct"] is not None else ""
     revs = f"{f['reviews']:,} REVIEWS" if f["reviews"] else ""
-    hook = HOOKS[appid % len(HOOKS)]
+    pool = HOOKS if 0 < f["reviews"] < HIDDEN_MAX_REVIEWS else HOOKS_KNOWN
+    hook = pool[appid % len(pool)]
     scenes = [
         {"dur": 2.2, "appid": appid, "kicker": "  ·  ".join(x for x in (rating, revs) if x), "big": hook},
         {"dur": 4.5, "appid": appid, "kicker": "", "big": name, "sub": rating, "tag": revs},
         {"dur": 4.0, "appid": appid, "kicker": "", "big": f["coop"], "sub": f["price"], "tag": "ON STEAM"},
-        {"dur": 2.5, "appid": appid, "kicker": "", "big": "TAG YOUR CO-OP PARTNER", "sub": "FOLLOW FOR MORE HIDDEN GEMS"},
+        {"dur": 2.5, "appid": appid, "kicker": "", "big": "TAG YOUR CO-OP PARTNER", "sub": "FOLLOW FOR MORE CO-OP GAMES"},
     ]
     return {"handle": handle, "fps": 30, "scenes": scenes}, f
 
 def single_caption(f):
     lines = []
+    hidden = 0 < f["reviews"] < HIDDEN_MAX_REVIEWS
     if f["pct"] is not None and f["reviews"]:
-        lines.append(f"{f['name']} sits at {f['pct']}% positive from {f['reviews']:,} Steam reviews, and it's still flying under the radar.")
+        tail = ", and it's still flying under the radar." if hidden else "."
+        lines.append(f"{f['name']} sits at {f['pct']}% positive from {f['reviews']:,} Steam reviews{tail}")
     else:
-        lines.append(f"{f['name']} is a co-op game on Steam that's still flying under the radar.")
+        lines.append(f"{f['name']} is a co-op game on Steam.")
     detail = f["coop"].lower().replace("co-op", "co-op").capitalize()
     lines.append(f"{detail}." + (f" {f['price']} on Steam right now (US price when this was made)." if f["price"] else ""))
     lines.append("Tag the friend you'd play this with.")
     if f["developer"]:
         lines.append(f"Footage: official trailer by {f['developer']}, used with permission.")
-    lines.append("#coopgames #indiegames #steamgames #hiddengems")
+    lines.append("#coopgames #indiegames #steamgames" + (" #hiddengems" if hidden else ""))
     return "\n\n".join(lines) + "\n"
 
 def main(spec_path, out):
