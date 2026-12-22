@@ -1,0 +1,27 @@
+{
+ "discount": 25,
+ "final": "$2.99",
+ "genres": [
+  "Action",
+  "Adventure",
+  "Casual",
+  "Indie"
+ ],
+ "name": "THE CANON OF BALLS",
+ "developer": "Helios Monk",
+ "pct": 98,
+ "reviews": 459,
+ "coop": "ONLINE CO-OP",
+ "price": "$2.99 (-25%)",
+ "ai_voice": true,
+ "script": [
+  "Dark Souls and Super Monkey Ball had a baby.",
+  "You roll from inside the ball.",
+  "It's easy to learn, and brutal to master.",
+  "One huge open world, and every course has its own twist.",
+  "Race your friends, or stick together.",
+  "How you play is up to you.",
+  "It's The Canon of Balls. Play it solo, or online with friends.",
+  "Which friend would quit first?"
+ ]
+}
