@@ -609,7 +609,7 @@ def directed_spec(appid, handle, cache_dir, tmp):
     audio, al = got
     ws = voice.words_of(al)
     fps = 30
-    starts = voice.part_starts(parts, ws) + [ws[-1][2] + 0.8]
+    starts = voice.part_starts(parts, ws) + [ws[-1][2] + 0.6]
     cuts = [round(x * fps) for x in starts]
     scenes, last = [], None
     for i, l in enumerate(plan["lines"]):

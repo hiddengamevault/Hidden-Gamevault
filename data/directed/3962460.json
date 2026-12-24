@@ -18,83 +18,45 @@
       ]
     },
     {
-      "say": "You roll from inside the ball.",
+      "say": "It's called The Canon of Balls.",
+      "title": "THE CANON OF BALLS",
+      "shots": [
+        [
+          29.6,
+          0.5,
+          1.4
+        ],
+        [
+          49.4,
+          0.5
+        ]
+      ]
+    },
+    {
+      "say": "You roll from inside the ball, through one huge open world.",
       "shots": [
         [
           55.6,
-          0.5
-        ]
-      ]
-    },
-    {
-      "say": "It's easy to learn, and brutal to master.",
-      "shots": [
-        [
-          57.7,
           0.5,
-          1.6
+          1.75
         ],
-        [
-          59.95,
-          0.5
-        ]
-      ]
-    },
-    {
-      "say": "One huge open world, and every course has its own twist.",
-      "shots": [
         [
           72.5,
           0.6
         ],
         [
-          52.2,
-          0.4
-        ],
-        [
           33.1,
           0.3
-        ],
-        [
-          35.5,
-          0.5
         ]
       ]
     },
     {
       "say": "Race your friends, or stick together.",
+      "pill": "SOLO  ·  ONLINE CO-OP",
       "shots": [
         [
           64.0,
           0.9
-        ],
-        [
-          11.6,
-          0.45
-        ]
-      ]
-    },
-    {
-      "say": "How you play is up to you.",
-      "shots": [
-        [
-          49.0,
-          0.5
-        ]
-      ]
-    },
-    {
-      "say": "It's The Canon of Balls. Play it solo, or online with friends.",
-      "title": "THE CANON OF BALLS",
-      "pill": "SOLO  ·  ONLINE CO-OP",
-      "shots": [
-        [
-          74.5,
-          0.6
-        ],
-        [
-          29.6,
-          0.5
         ],
         [
           68.5,
@@ -103,14 +65,10 @@
       ]
     },
     {
-      "say": "Which friend would quit first?",
-      "headline": "WHICH FRIEND WOULD QUIT FIRST?",
+      "say": "Who quits first?",
+      "headline": "WHO QUITS FIRST?",
       "pill": "{pct}% POSITIVE ON STEAM",
       "shots": [
-        [
-          20.2,
-          0.5
-        ],
         [
           66.0,
           0.85
@@ -118,5 +76,5 @@
       ]
     }
   ],
-  "caption": "Which friend would quit first?\n\n{sale}THE CANON OF BALLS is a hardcore platformer you play from inside the ball. One handcrafted open world, no minimap, no quest markers, and a new idea on every course. Race your friends or wait for each other. How you play is up to you.\n\nSolo, or online co-op. {pct}% positive on Steam from {reviews} reviews.\n\nFootage: official trailer by {developer}, used with permission.\nVoiceover: AI-generated.\n\n#coopgames #indiegames #platformer #hiddengems #steamgames\n"
+  "caption": "Who quits first, you or your friend?\n\n{sale}THE CANON OF BALLS is a hardcore platformer you play from inside the ball. One handcrafted open world, no minimap, no quest markers, and a new idea on every course. Race your friends or wait for each other. How you play is up to you.\n\nSolo, or online co-op. {pct}% positive on Steam from {reviews} reviews.\n\nFootage: official trailer by {developer}, used with permission.\nVoiceover: AI-generated.\n\n#coopgames #indiegames #platformer #hiddengems #steamgames\n"
 }
