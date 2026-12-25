@@ -3,78 +3,80 @@
   "grade": "gamma=1.3:contrast=1.2:saturation=1.4",
   "lines": [
     {
-      "say": "Dark Souls and Super Monkey Ball had a baby.",
-      "headline": "DARK SOULS MEETS MONKEY BALL",
+      "say": "In this game, you can lick your friends.",
+      "headline": "YOU CAN LICK YOUR FRIENDS",
       "shots": [
         [
           16.0,
           1.0,
-          1.35
+          1.3
         ],
         [
-          65.75,
+          16.55,
+          0.0,
+          0.7
+        ],
+        [
+          65.9,
           0.85
         ]
       ]
     },
     {
-      "say": "It's called The Canon of Balls.",
-      "title": "THE CANON OF BALLS",
-      "shots": [
-        [
-          29.6,
-          0.5,
-          1.4
-        ],
-        [
-          49.4,
-          0.5
-        ]
-      ]
-    },
-    {
-      "say": "You roll from inside the ball, through one huge open world.",
-      "shots": [
-        [
-          55.6,
-          0.5,
-          1.75
-        ],
-        [
-          72.5,
-          0.6
-        ],
-        [
-          33.1,
-          0.3
-        ]
-      ]
-    },
-    {
-      "say": "Race your friends, or stick together.",
-      "pill": "SOLO  ·  ONLINE CO-OP",
+      "say": "You're all stone heads, stuck in metal balls.",
       "shots": [
         [
           64.2,
+          0.9,
+          1.4
+        ],
+        [
+          65.75,
+          0.85
+        ]
+      ]
+    },
+    {
+      "say": "The goal? Don't fall.",
+      "shots": [
+        [
+          57.7,
+          0.5,
           0.9
         ],
         [
-          68.6,
+          59.95,
           0.5
         ]
       ]
     },
     {
-      "say": "Who quits first?",
-      "headline": "WHO QUITS FIRST?",
+      "say": "It's The Canon of Balls.",
+      "title": "THE CANON OF BALLS",
+      "pill": "SOLO  ·  ONLINE CO-OP",
+      "shots": [
+        [
+          29.6,
+          0.5
+        ]
+      ]
+    },
+    {
+      "say": "Send this to the friend who'd lick you first.",
+      "headline": "WHO WOULD LICK YOU FIRST?",
       "pill": "{pct}% POSITIVE ON STEAM",
       "shots": [
         [
-          65.75,
-          0.85
+          65.8,
+          0.85,
+          1.5
+        ],
+        [
+          16.0,
+          1.0
         ]
       ]
     }
   ],
-  "caption": "Who quits first, you or your friend?\n\n{sale}THE CANON OF BALLS is a hardcore platformer you play from inside the ball. One handcrafted open world, no minimap, no quest markers, and a new idea on every course. Race your friends or wait for each other. How you play is up to you.\n\nSolo, or online co-op. {pct}% positive on Steam from {reviews} reviews.\n\nFootage: official trailer by {developer}, used with permission.\nVoiceover: AI-generated.\n\n#coopgames #indiegames #platformer #hiddengems #steamgames\n"
+  "caption": "Send this to the friend who'd lick you first.\n\n{sale}In THE CANON OF BALLS you're a stone head stuck inside a metal ball, rolling through one huge open world with your friends. No minimap, no quest markers, and yes, you can lick each other.\n\nSolo, or online co-op. {pct}% positive on Steam from {reviews} reviews.\n\nFootage: official trailer by {developer}, used with permission.\nVoiceover: AI-generated.\n\n#coopgames #indiegames #platformer #hiddengems #steamgames\n"
 }
