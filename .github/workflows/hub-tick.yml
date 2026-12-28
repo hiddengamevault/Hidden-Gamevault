@@ -6,6 +6,7 @@ on:
     - cron: "7 15 * * *"      # 7:07 AM Pacific: send approved emails, queue granted games, render
     - cron: "7 21 * * *"      # 1:07 PM Pacific: same again
     - cron: "3 2 * * 2,4,6"     # 6:03 PM Pacific Mon, Wed, Fri: same, and post one Ready reel
+    - cron: "3 2 * * 0,1,3,5"   # 6:03 PM Pacific other days: same, without posting (one permission email per wake-up, three a day)
   workflow_dispatch:
     inputs:
       post:
