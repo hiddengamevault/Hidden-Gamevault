@@ -1,0 +1,22 @@
+{
+ "discount": 25,
+ "final": "$2.24",
+ "genres": [
+  "Casual",
+  "Indie"
+ ],
+ "name": "Dub Night Live",
+ "developer": "Dubster Games",
+ "pct": 91,
+ "reviews": 11,
+ "coop": "ONLINE CO-OP",
+ "price": "$2.24 (-25%)",
+ "ai_voice": true,
+ "script": [
+  "Dub movie scenes with your friends in Dub Night Live.",
+  "Everyone records at once.",
+  "Nobody hears it until the premiere.",
+  "Then you vote.",
+  "Send this to the friend with the worst accent."
+ ]
+}
