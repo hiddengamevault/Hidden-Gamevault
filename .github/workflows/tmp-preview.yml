@@ -16,7 +16,7 @@ jobs:
           echo 5099290 > spec.json; python3 make_reel.py spec.json out/p.mp4
           ffprobe -v error -show_entries format=duration out/p.mp4 | sed 's/^/line /'
           ffmpeg -loglevel error -y -i out/p.mp4 -vf "fps=3,scale=230:-1,tile=10x5" -frames:v 1 -q:v 4 s1.jpg
-          ffmpeg -loglevel error -y -i out/p.mp4 -vf "scale=360:-2" -c:v libx264 -crf 32 -preset slow -c:a aac -b:a 64k s2.mp4
+          ffmpeg -loglevel error -y -i out/p.mp4 -vf "scale=360:-2" -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 64k s2.mp4
           for f in s1.jpg s2.mp4; do base64 -w 4000 $f | sed "s/^/B64 $f /"; done
       - run: |
           cp out/voice/*.json videos/voice/

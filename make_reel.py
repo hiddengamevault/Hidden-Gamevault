@@ -559,7 +559,7 @@ def directed_overlay(im, s, t, handle):
         d.rounded_rectangle((CX - tw / 2 - 34, y - 46, CX + tw / 2 + 34, y + 46), radius=46, fill=(14, 18, 32, 235), outline=GOLD + (255,), width=4)
         d.text((CX, y), s["pill"], font=pf, fill=GOLD + (255,), anchor="mm")
     if not head:
-        draw_captions(d, s, t, D_CAP)
+        draw_captions(d, s, t, s.get("cap_y") or D_CAP)
     d.text((CX, 1535), handle, font=ImageFont.truetype(FONT_REG, 38), fill=(220, 224, 232, 200), anchor="mm")
     im = im.convert("RGBA")
     im.alpha_composite(ov)
@@ -647,7 +647,7 @@ def directed_spec(appid, handle, cache_dir, tmp):
             pill = sale_pill
         if pill and "{pct}" in pill and f["pct"] is None:
             pill = None
-        scenes.append({"appid": appid, "grade": plan.get("grade"), "dur": b - a, "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
+        scenes.append({"appid": appid, "grade": plan.get("grade"), "dur": b - a, "cap_y": l.get("cap_y"), "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
                        "title_on": bool(l.get("title")) and l.get("title") == last, "pill": put(pill) if pill else None,
                        "captions": voice.chunks(mine), "big": l.get("headline") or l.get("title") or "", "sub": "", "kicker": ""})
         last = l.get("title")

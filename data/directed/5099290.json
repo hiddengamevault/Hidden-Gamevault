@@ -47,12 +47,8 @@
         [
           5.84,
           0.7,
-          0.62,
+          null,
           0.8
-        ],
-        [
-          6.46,
-          0.5
         ]
       ],
       "captions": [
@@ -110,21 +106,21 @@
   "lines": [
     {
       "say": "Dub movie scenes with your friends in Dub Night Live.",
-      "title": "DUB NIGHT LIVE",
       "shots": [
         [
-          14.0,
-          0.0,
-          1.6,
+          33.9,
+          0.5,
+          1.5,
           0.8
         ],
         [
-          34.5,
-          0.5,
+          14.2,
+          0.0,
           null,
           0.8
         ]
-      ]
+      ],
+      "cap_y": 1320
     },
     {
       "say": "Everyone records at once.",
@@ -132,28 +128,30 @@
       "shots": [
         [
           2.6,
-          0.1,
+          0.0,
           null,
-          0.75
+          0.68
         ]
-      ]
+      ],
+      "cap_y": 1320
     },
     {
       "say": "Nobody hears it until the premiere.",
       "shots": [
         [
           20.6,
-          0.4,
+          0.5,
           1.0,
-          0.8
+          0.68
         ],
         [
           22.0,
-          0.4,
+          0.5,
           null,
-          0.8
+          0.68
         ]
-      ]
+      ],
+      "cap_y": 1330
     },
     {
       "say": "Then you vote.",
@@ -164,7 +162,8 @@
           null,
           0.68
         ]
-      ]
+      ],
+      "cap_y": 1350
     },
     {
       "say": "Send this to the friend with the worst accent.",
@@ -173,14 +172,14 @@
       "shots": [
         [
           4.5,
-          0.15,
-          1.2
+          0.36,
+          1.15
         ],
         [
-          22.4,
-          0.4,
+          21.9,
+          0.5,
           null,
-          0.9
+          0.8
         ]
       ]
     }
