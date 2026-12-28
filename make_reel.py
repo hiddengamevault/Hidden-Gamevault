@@ -517,12 +517,15 @@ D_Y, D_H, D_CAP = 230, 1250, 1190        # taller picture, captions low on it
 
 def directed_frames(path, start, length, fps, pos, grade=None, zoom=1.0):
     """zoom < 1 shows more of the width (for menus and wide shots), centred over the blurred picture."""
-    fh = int(D_H * zoom) // 2 * 2
+    box = zoom if isinstance(zoom, list) else None     # [x, y, width] in the 1080p trailer: close-up of one spot
+    fh = D_H if box else int(D_H * zoom) // 2 * 2
     fy = D_Y + (D_H - fh) // 2
+    fg = (f"crop={box[2]}:{round(box[2] * D_H / W)}:{box[0]}:{box[1]},scale={W}:{D_H}:flags=lanczos" if box
+          else f"scale=-2:{fh}:flags=lanczos,crop={W}:{fh}:(iw-{W})*{pos}:0")
     g = f",eq={grade}" if grade else ""
     vf = (f"[0:v]fps={fps}{g},split[a][b];"
           f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.3[bg];"
-          f"[b]scale=-2:{fh}:flags=lanczos,crop={W}:{fh}:(iw-{W})*{pos}:0[fg];[bg][fg]overlay=0:{fy},format=rgb24")
+          f"[b]{fg}[fg];[bg][fg]overlay=0:{fy},format=rgb24")
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{length:.3f}", "-i", path,
                           "-filter_complex", vf, "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     size = W * H * 3
