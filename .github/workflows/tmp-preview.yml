@@ -16,7 +16,9 @@ jobs:
           subprocess.run(["ffmpeg","-y","-loglevel","error","-i",u,"-vf","scale=-2:1080","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","t.mp4"],check=True)
           from faster_whisper import WhisperModel
           w=WhisperModel("small.en",compute_type="int8")
-          for s in w.transcribe("t.mp4",word_timestamps=True)[0]:
+          import numpy as np
+          pcm=np.frombuffer(subprocess.run(["ffmpeg","-loglevel","error","-i","t.mp4","-ac","1","-ar","16000","-f","s16le","-"],capture_output=True,check=True).stdout,np.int16).astype(np.float32)/32768
+          for s in w.transcribe(pcm,word_timestamps=True)[0]:
               print("line seg",round(s.start,2),round(s.end,2),s.text," | "," ".join(f"{x.word.strip()}@{x.start:.2f}-{x.end:.2f}" for x in s.words))
           import json; f=m.game_facts(5099290); print("line facts",json.dumps(f))
           P
