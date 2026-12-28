@@ -363,7 +363,7 @@ def get_trailer(appid, tmp):
         url = _steam_trailer_url(appid)
         if url:
             path = os.path.join(tmp, f"trailer_{appid}.mp4")
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-t", "150", "-i", url, "-an",
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-t", "150", "-i", url, "-map", "0:v:0", "-map", "0:a:0?", "-c:a", "aac",
                             "-vf", "scale=-2:1080", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", path],
                            check=True, timeout=600)
     _TRAILERS[appid] = path
@@ -515,11 +515,14 @@ def footage_overlay(im, s, t, first, handle):
 # ---------- hand-directed reels: data/directed/<appid>.json ----------
 D_Y, D_H, D_CAP = 230, 1250, 1190        # taller picture, captions low on it
 
-def directed_frames(path, start, length, fps, pos, grade=None):
+def directed_frames(path, start, length, fps, pos, grade=None, zoom=1.0):
+    """zoom < 1 shows more of the width (for menus and wide shots), centred over the blurred picture."""
+    fh = int(D_H * zoom) // 2 * 2
+    fy = D_Y + (D_H - fh) // 2
     g = f",eq={grade}" if grade else ""
     vf = (f"[0:v]fps={fps}{g},split[a][b];"
           f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.3[bg];"
-          f"[b]scale=-2:{D_H}:flags=lanczos,crop={W}:{D_H}:(iw-{W})*{pos}:0[fg];[bg][fg]overlay=0:{D_Y},format=rgb24")
+          f"[b]scale=-2:{fh}:flags=lanczos,crop={W}:{fh}:(iw-{W})*{pos}:0[fg];[bg][fg]overlay=0:{fy},format=rgb24")
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{length:.3f}", "-i", path,
                           "-filter_complex", vf, "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     size = W * H * 3
@@ -537,7 +540,10 @@ def directed_overlay(im, s, t, handle):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     head = s.get("headline")
-    if head:
+    if s.get("label"):                      # intro clip with the trailer's own sound
+        f = font_fit(d, s["label"], FONT, 116, MAXW)
+        outlined(d, (CX, 330), s["label"], f, tuple(s.get("label_color") or (255, 255, 255)))
+    elif head:
         l1, l2 = split_two(head.split(" "))
         f = min((font_fit(d, x, FONT, 128, MAXW) for x in (l1, l2)), key=lambda x: x.size)
         outlined(d, (CX, 330), l1, f, GOLD)
@@ -565,16 +571,17 @@ def render_directed_scene(s, handle, dur, fps, enc_stdin, tmp):
         raise RuntimeError("no trailer")
     total = max(1, int(round(dur * fps)))
     shots = s["shots"]
-    fixed = sum(x[2] for x in shots if len(x) > 2)
-    free = max(0.1, dur - fixed) / max(1, sum(len(x) < 3 for x in shots))
+    fixed = sum(x[2] for x in shots if len(x) > 2 and x[2])
+    free = max(0.1, dur - fixed) / max(1, sum(len(x) < 3 or not x[2] for x in shots))
     edges, acc = [0], 0.0
     for x in shots:
-        acc += x[2] if len(x) > 2 else free
+        acc += x[2] if len(x) > 2 and x[2] else free
         edges.append(min(total, round(acc * fps)))
     edges[-1] = total
     fr = None
-    for (st, pos, *_), a, b in zip(shots, edges, edges[1:]):
-        src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos, s.get("grade"))
+    for shot, a, b in zip(shots, edges, edges[1:]):
+        st, pos, extra = shot[0], shot[1], shot[3:]
+        src = directed_frames(path, st, (b - a) / fps + 0.2, fps, pos, s.get("grade"), extra[0] if extra else 1.0)
         for k in range(a, b):
             fr = next(src, fr)
             if fr is None:
@@ -587,6 +594,19 @@ def render_directed_scene(s, handle, dur, fps, enc_stdin, tmp):
                 im = fr.resize((w2, h2), Image.BILINEAR).crop((x, y, x + W, y + H))
             enc_stdin.write(directed_overlay(im, s, k / fps, handle).tobytes())
         src.close()
+
+def join_intro_sound(trailer, intro, voice_file, tmp):
+    """Trailer clips (original sound), then the voiceover, each brought to the same loudness."""
+    out = os.path.join(tmp, "voice_with_intro.wav")
+    cmd, fx, n = ["ffmpeg", "-y", "-loglevel", "error"], "", len(intro)
+    for i, (st, dur) in enumerate(intro):
+        cmd += ["-ss", f"{st:.3f}", "-t", f"{dur:.4f}", "-i", trailer]
+        fx += (f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,afade=t=in:d=0.015,"
+               f"afade=t=out:st={dur - 0.05:.3f}:d=0.05,apad,atrim=0:{dur:.4f}[c{i}];")
+    fx += "".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[a];"
+    fx += f"[{n}:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100[v];[a][v]concat=n=2:v=0:a=1[o]"
+    subprocess.run(cmd + ["-i", voice_file, "-filter_complex", fx, "-map", "[o]", out], check=True)
+    return out
 
 def directed_spec(appid, handle, cache_dir, tmp):
     """(spec, facts, caption) from data/directed/<appid>.json, or None when there is no plan or no voice."""
@@ -612,12 +632,19 @@ def directed_spec(appid, handle, cache_dir, tmp):
     starts = voice.part_starts(parts, ws) + [ws[-1][2] + 0.6]
     cuts = [round(x * fps) for x in starts]
     scenes, last = [], None
+    sale_pill = f"{f['discount']}% OFF  ·  {f['final']} ON STEAM" if on_sale and plan.get("sale_badge", True) else None
+    intro = []
+    for c in plan.get("intro") or []:       # short trailer clips with their own sound, before the voice starts
+        n = round((c["to"] - c["from"]) * fps) / fps
+        intro.append((c["from"], n))
+        scenes.append({"appid": appid, "grade": plan.get("grade"), "dur": n, "shots": c["shots"], "label": c["label"], "label_color": c.get("color"),
+                       "pill": sale_pill, "captions": [[tuple(w) for w in g] for g in c.get("captions", [])], "big": c["label"], "sub": "", "kicker": ""})
     for i, l in enumerate(plan["lines"]):
         a, b = cuts[i] / fps, cuts[i + 1] / fps
         mine = [(w, x - a, y - a) for w, x, y in ws if a - 0.01 <= x < b - 0.01]
         pill = l.get("pill")
-        if i == 0 and on_sale and plan.get("sale_badge", True):      # only while the game is discounted
-            pill = f"{f['discount']}% OFF  ·  {f['final']} ON STEAM"
+        if i == 0 and sale_pill:      # only while the game is discounted
+            pill = sale_pill
         if pill and "{pct}" in pill and f["pct"] is None:
             pill = None
         scenes.append({"appid": appid, "grade": plan.get("grade"), "dur": b - a, "shots": l["shots"], "headline": l.get("headline"), "title": l.get("title"),
@@ -627,6 +654,8 @@ def directed_spec(appid, handle, cache_dir, tmp):
         print(f"line {i}: {a:.2f}-{b:.2f}s  {parts[i]}")
     mp3 = os.path.join(tmp, "voice.mp3")
     open(mp3, "wb").write(audio)
+    if intro:
+        mp3 = join_intro_sound(get_trailer(appid, tmp), intro, mp3, tmp)
     f.update(ai_voice=True, script=parts)
     return {"handle": handle, "fps": fps, "scenes": scenes, "voice": mp3}, f, put(plan["caption"])
 

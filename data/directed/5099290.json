@@ -1,0 +1,189 @@
+{
+  "_help": "Hand-directed reel. intro = trailer clips with their own sound before the voice. shots are [seconds into the official Steam trailer, horizontal position 0-1 of the crop, optional length in seconds (null = share the rest), optional zoom below 1 to show more width].",
+  "grade": "gamma=1.22:contrast=1.08:saturation=1.15",
+  "intro": [
+    {
+      "from": 0.0,
+      "to": 0.97,
+      "label": "THE ORIGINAL",
+      "color": [
+        90,
+        240,
+        225
+      ],
+      "shots": [
+        [
+          0.0,
+          0.7,
+          null,
+          0.8
+        ]
+      ],
+      "captions": [
+        [
+          [
+            "Haha,",
+            0.0,
+            0.5
+          ],
+          [
+            "yeah",
+            0.6,
+            0.95
+          ]
+        ]
+      ]
+    },
+    {
+      "from": 5.84,
+      "to": 8.54,
+      "label": "YOUR FRIEND'S DUB",
+      "color": [
+        255,
+        80,
+        170
+      ],
+      "shots": [
+        [
+          5.84,
+          0.7,
+          0.62,
+          0.8
+        ],
+        [
+          6.46,
+          0.5
+        ]
+      ],
+      "captions": [
+        [
+          [
+            "Haha,",
+            0.0,
+            0.3
+          ],
+          [
+            "yeah",
+            0.48,
+            1.0
+          ]
+        ],
+        [
+          [
+            "she's",
+            1.12,
+            1.6
+          ],
+          [
+            "a",
+            1.62,
+            1.74
+          ],
+          [
+            "real",
+            1.74,
+            1.98
+          ]
+        ],
+        [
+          [
+            "weenie",
+            1.98,
+            2.35
+          ]
+        ],
+        [
+          [
+            "that",
+            2.38,
+            2.5
+          ],
+          [
+            "one",
+            2.5,
+            2.7
+          ]
+        ]
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "say": "Dub movie scenes with your friends in Dub Night Live.",
+      "title": "DUB NIGHT LIVE",
+      "shots": [
+        [
+          14.0,
+          0.0,
+          1.6,
+          0.8
+        ],
+        [
+          34.5,
+          0.5,
+          null,
+          0.8
+        ]
+      ]
+    },
+    {
+      "say": "Everyone records at once.",
+      "title": "DUB NIGHT LIVE",
+      "shots": [
+        [
+          2.6,
+          0.1,
+          null,
+          0.75
+        ]
+      ]
+    },
+    {
+      "say": "Nobody hears it until the premiere.",
+      "shots": [
+        [
+          20.6,
+          0.4,
+          1.0,
+          0.8
+        ],
+        [
+          22.0,
+          0.4,
+          null,
+          0.8
+        ]
+      ]
+    },
+    {
+      "say": "Then you vote.",
+      "shots": [
+        [
+          24.3,
+          0.48,
+          null,
+          0.68
+        ]
+      ]
+    },
+    {
+      "say": "Send this to the friend with the worst accent.",
+      "headline": "WHO HAS THE WORST ACCENT?",
+      "pill": "2–8 PLAYERS  ·  ONLINE",
+      "shots": [
+        [
+          4.5,
+          0.15,
+          1.2
+        ],
+        [
+          22.4,
+          0.4,
+          null,
+          0.9
+        ]
+      ]
+    }
+  ],
+  "caption": "Send this to the friend with the worst accent.\n\n{sale}In Dub Night Live, you and your friends dub short movie scenes. Everyone records at the same time, and nobody hears the others until the premiere. Then you vote for the best voice.\n\n2 to 8 players, online.\n\nSteam page: store.steampowered.com/app/5099290 (tap the link in our bio)\n\nFootage: official Dub Night Live trailer by {developer}, used with permission.\nFilm clips in the trailer: Blender Studio, CC BY.\nVoiceover: AI-generated.\n\n#coopgames #partygames #indiegames #voiceacting #steamgames\n"
+}
