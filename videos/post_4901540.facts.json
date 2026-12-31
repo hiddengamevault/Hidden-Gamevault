@@ -1,0 +1,21 @@
+{
+ "discount": 20,
+ "final": "$4.79",
+ "genres": [
+  "Casual",
+  "Indie"
+ ],
+ "name": "Brick Buddies",
+ "developer": "Bunnyhop",
+ "pct": 95,
+ "reviews": 416,
+ "coop": "ONLINE CO-OP",
+ "price": "$4.79 (-20%)",
+ "ai_voice": true,
+ "script": [
+  "Who dumped all these bricks?",
+  "In Brick Buddies, you build it together.",
+  "Follow the instructions, then add stickers.",
+  "Send this to the friend who loses pieces."
+ ]
+}
