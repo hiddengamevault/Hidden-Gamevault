@@ -1,0 +1,16 @@
+{
+  "_help": "Hand-directed reel. No logo screen: gameplay and big text from the first frame.",
+  "grade": "gamma=1.12:contrast=1.08:saturation=1.2",
+  "lines": [
+    {"say": "Who dumped all these bricks?", "headline": "WHO MADE THIS MESS?",
+     "shots": [[5.5, 0.2, null, 0.8]], "cap_y": 1330},
+    {"say": "In Brick Buddies, you build it together.", "title": "BRICK BUDDIES",
+     "shots": [[20.6, 0.45, null, 0.68]], "cap_y": 1330},
+    {"say": "Follow the instructions, then add stickers.", "title": "BRICK BUDDIES",
+     "shots": [[31.0, 0.5, 1.2, 0.68], [38.7, 0.4, null, 0.8]], "cap_y": 1330},
+    {"say": "Send this to the friend who loses pieces.", "headline": "WHO LOSES THE PIECES?",
+     "pill": "ONLINE CO-OP",
+     "shots": [[0.0, 0.5, null, 0.68]], "cap_y": 1330}
+  ],
+  "caption": "Send this to the friend who always loses pieces.\n\n{sale}In Brick Buddies you follow the instructions, add stickers and collect new models in a cozy brick-building game. Play on your own or with friends online.\n\n{pct}% positive from {reviews} Steam reviews.\n\nSteam page: store.steampowered.com/app/4901540 (tap the link in our bio)\n\nFootage: official Brick Buddies trailer by {developer}, used with permission.\nVoiceover: AI-generated.\n\n#coopgames #cozygames #indiegames #brickbuilding #steamgames\n"
+}

@@ -9,15 +9,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q pillow && sudo apt-get update -q >/dev/null && sudo apt-get install -yq ffmpeg >/dev/null
-      - run: |
-          python3 - <<'P'
-          import make_reel as m, subprocess, json
-          u=m._steam_trailer_url(4901540)
-          subprocess.run(["ffmpeg","-y","-loglevel","error","-i",u,"-an","-vf","scale=-2:1080","-c:v","libx264","-preset","veryfast","-crf","20","t.mp4"],check=True)
-          print("line facts",json.dumps(m.game_facts(4901540)))
-          d=m._get_json("https://store.steampowered.com/api/appdetails?appids=4901540&cc=us&l=english")["4901540"]["data"]
-          print("line about",d.get("short_description"))
-          P
-          n=0; for t in 0.5 4.0 5.0 6.0 7.0 11.5 21.0 23.0 27.5 29.5 31.0 35.5; do n=$((n+1)); ffmpeg -loglevel error -y -ss $t -i t.mp4 -frames:v 1 -vf "scale=640:-1,drawtext=text='$t':fontsize=40:fontcolor=yellow:x=10:y=10:box=1:boxcolor=black" f$(printf %02d $n).jpg; done
-          ffmpeg -loglevel error -y -i f%02d.jpg -vf tile=3x4 -frames:v 1 -q:v 4 s1.jpg
+      - env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          mkdir -p out && cp -r videos/voice out/voice
+          echo 4901540 > spec.json; python3 make_reel.py spec.json out/p.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/p.mp4 | sed 's/^/line dur /'
+          ffmpeg -loglevel error -y -i out/p.mp4 -vf "fps=2,scale=270:-1,tile=6x5" -frames:v 1 -q:v 4 s1.jpg
           base64 -w 4000 s1.jpg | sed "s/^/B64 s1.jpg /"
+      - run: |
+          cp out/voice/*.json videos/voice/
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git add videos/voice && (git diff --cached --quiet || (git commit -qm "Save voice" && git push -q))
