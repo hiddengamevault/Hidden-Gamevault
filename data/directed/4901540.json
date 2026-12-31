@@ -5,7 +5,7 @@
     {"say": "Who dumped all these bricks?", "headline": "WHO MADE THIS MESS?",
      "shots": [[5.5, 0.2, null, 0.8]], "cap_y": 1330},
     {"say": "In Brick Buddies, you build it together.", "title": "BRICK BUDDIES",
-     "shots": [[20.6, 0.45, null, 0.68]], "cap_y": 1330},
+     "shots": [[20.6, 0.72, null, 0.62]], "cap_y": 1330},
     {"say": "Follow the instructions, then add stickers.", "title": "BRICK BUDDIES",
      "shots": [[31.0, 0.5, 1.2, 0.68], [38.7, 0.4, null, 0.8]], "cap_y": 1330},
     {"say": "Send this to the friend who loses pieces.", "headline": "WHO LOSES THE PIECES?",
